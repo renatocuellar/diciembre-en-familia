@@ -650,6 +650,13 @@
   /* ---------- arranque ---------- */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (window.__rl) return;
+        window.__rl = 1;
+        location.reload();
+      });
+    }
   }
   sb.auth.onAuthStateChange(function (ev, sess) {
     S.session = sess;
