@@ -263,7 +263,8 @@
       '<div class="mecard">' + meBadge() + '<div><h3>' + esc(S.meName) + '</h3><small>' + esc(t('langName')) + '</small></div></div>' +
       '<div class="field"><span class="lbl">' + esc(t('language')) + '</span>' + langSeg() + '</div>' +
       '<button class="btn ghost" data-a="switch">' + esc(t('changePerson')) + '</button>' +
-      '<button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button>';
+      '<button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button>' +
+      '<p class="hint" style="text-align:center">v5</p>';
   }
   function langSeg() {
     return '<div class="seg" role="group" aria-label="Idioma / Langue">' +

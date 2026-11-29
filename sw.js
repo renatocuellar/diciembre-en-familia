@@ -1,5 +1,5 @@
-var V = 'def-v5';
-var ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'i18n.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+var V = 'def-v6';
+var ASSETS = ['./', 'index.html', 'reset.html', 'styles.css', 'app.js', 'i18n.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 var CDN = 'https://cdn.jsdelivr.net/';
 
 self.addEventListener('install', function (e) {

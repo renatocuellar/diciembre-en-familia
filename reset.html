@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Actualizando…</title>
+<style>body{font-family:system-ui,sans-serif;background:#EEF1EC;color:#15231E;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}</style></head>
+<body><p id="m">Actualizando la app…<br>Mise à jour de l'app…</p>
+<script>
+(function () {
+  function go() { location.replace('./?u=' + Date.now()); }
+  var p = [];
+  if ('serviceWorker' in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+  if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+  Promise.all(p).then(go, go);
+  setTimeout(go, 4000);
+})();
+</script></body></html>
