@@ -15,7 +15,8 @@
   var MIN = '2026-12-06', MAX = '2026-12-30';
   var PEOPLE = [
     ['Mateo', 'es', '#2F6FB3'], ['Sthephanie', 'es', '#B23A6B'], ['Maria Paz', 'es', '#7B4FB6'], ['Ludo', 'es', '#C2611A'],
-    ['Lino', 'fr', '#2C8C86'], ['Rita', 'fr', '#8A7A1E'], ['Cristian', 'es', '#4A5FC1'], ['Alexandra', 'es', '#C23B3B']
+    ['Lino', 'fr', '#2C8C86'], ['Rita', 'fr', '#8A7A1E'], ['Cristian', 'es', '#4A5FC1'], ['Alexandra', 'es', '#C23B3B'],
+    ['Tomás', 'es', '#0F7B9E'], ['Salvis', 'es', '#A15C38']
   ];
   var ICON_CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var ICON_DASH = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg>';
@@ -264,7 +265,7 @@
       '<div class="field"><span class="lbl">' + esc(t('language')) + '</span>' + langSeg() + '</div>' +
       '<button class="btn ghost" data-a="switch">' + esc(t('changePerson')) + '</button>' +
       '<button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button>' +
-      '<p class="hint" style="text-align:center">v5</p>';
+      '<p class="hint" style="text-align:center">v7</p>';
   }
   function langSeg() {
     return '<div class="seg" role="group" aria-label="Idioma / Langue">' +
