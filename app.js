@@ -317,7 +317,8 @@
     h += '<div class="field"><span class="lbl">' + esc(t('voteLabel', cr ? cr.name : '')) + '</span><div class="seg">' +
       '<button class="yes' + (myV === 'si' ? ' on' : '') + '" data-a="vote" data-v="si" aria-pressed="' + (myV === 'si') + '">' + esc(t('like')) + '</button>' +
       '<button class="no' + (myV === 'no' ? ' on' : '') + '" data-a="vote" data-v="no" aria-pressed="' + (myV === 'no') + '">' + esc(t('dislike')) + '</button></div>' +
-      '<div class="votes">' + avs(yes) + '<span>' + esc(t('yesOf', yes.length, S.people.length)) + '</span>' + (no.length ? '<span>· ' + esc(t('noN', no.length)) + '</span>' : '') + '</div></div>';
+      '<div class="votes">' + avs(yes) + '<span>' + esc(t('yesOf', yes.length, S.people.length)) + '</span>' + (no.length ? '<span>· ' + esc(t('noN', no.length)) + '</span>' : '') + '</div>' +
+      (d ? '' : '<p class="hint">' + esc(t('autoHint', Math.floor(S.people.length * 0.6) + 1, S.people.length)) + '</p>') + '</div>';
     h += '<div class="field"><span class="lbl">' + esc(t('attendLabel')) + '</span><div class="seg">' +
       '<button class="yes' + (myA === 'va' ? ' on' : '') + '" data-a="going" data-v="va" aria-pressed="' + (myA === 'va') + '">' + esc(t('go')) + '</button>' +
       '<button class="no' + (myA === 'no_va' ? ' on' : '') + '" data-a="going" data-v="no_va" aria-pressed="' + (myA === 'no_va') + '">' + esc(t('noGo')) + '</button></div>' +
@@ -456,8 +457,12 @@
     if (!m) return;
     if (mine(S.votes, aid, 'vote') === v) q = sb.from('votes').delete().eq('activity_id', aid).eq('person_id', m.id);
     else q = sb.from('votes').upsert({ activity_id: aid, person_id: m.id, vote: v }, { onConflict: 'activity_id,person_id' });
-    q.then(function (r) { if (r.error) throw r.error; return fetchT('votes'); }).then(function () { render(true); })
-      .catch(function (e) { console.error(e); toast(t('error')); });
+    var before = actById(aid) ? actById(aid).status : null;
+    q.then(function (r) { if (r.error) throw r.error; return fetchT('votes'); }).then(function () { return fetchT('activities'); }).then(function () {
+      var a = actById(aid);
+      if (before === 'propuesta' && a && a.status === 'definitivo') toast(t('autoConfirmed'));
+      render(true);
+    }).catch(function (e) { console.error(e); toast(t('error')); });
   }
   function setGoing(aid, v) {
     var m = me(), q;
