@@ -122,7 +122,18 @@
       return x < y ? -1 : x > y ? 1 : 0;
     });
   }
-  function actsOn(id) { return S.acts.filter(function (a) { return a.day === id; }); }
+  function endOf(a) { return a.end_day || a.day; }
+  function actsOn(id) { return S.acts.filter(function (a) { return a.day <= id && id <= endOf(a); }); }
+  function isRange(a) { return !!a.end_day && a.end_day > a.day; }
+  function dmShort(i) { return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(dOf(i)).replace(/\./g, ''); }
+  function endOpts(F) {
+    var o = '<option value="">' + esc(t('sameDay')) + '</option>';
+    for (var d = +F.day.slice(8) + 1; d <= 30; d++) {
+      var id = '2026-12-' + pad(d);
+      o += '<option value="' + id + '"' + (id === F.end ? ' selected' : '') + '>' + esc(shortDay(id)) + '</option>';
+    }
+    return o;
+  }
   function count(list, aid, field, val) {
     return list.filter(function (x) { return x.activity_id === aid && x[field] === val; }).length;
   }
@@ -189,6 +200,7 @@
   /* ---------- pantallas ---------- */
   function card(a) {
     var d = a.status === 'definitivo', meta = [], pl = f(a, 'place');
+    if (isRange(a)) meta.push('<b class="rng">' + esc(t('rangeShort', +a.day.slice(8), dmShort(a.end_day))) + '</b>');
     if (a.time) meta.push(esc(fmtTime(a.time)));
     if (pl) meta.push(esc(pl));
     meta.push(esc(t('goCount', count(S.att, a.id, 'going', 'va'))));
@@ -260,7 +272,7 @@
   }
   function initForm() {
     S.editId = null;
-    S.form = { title: '', day: (S.day && S.day >= MIN && S.day <= MAX) ? S.day : MIN, time: '', place: '', notes: '', status: 'propuesta' };
+    S.form = { title: '', day: (S.day && S.day >= MIN && S.day <= MAX) ? S.day : MIN, end: '', time: '', place: '', notes: '', status: 'propuesta' };
   }
   function screenForm() {
     var F = S.form, opts = '', d;
@@ -271,7 +283,8 @@
     return '<div class="top"><h2>' + esc(t(S.editId ? 'editTitle' : 'newTitle')) + '</h2></div>' +
       '<div class="field"><label for="f-title">' + esc(t('fTitle')) + '</label><input class="input" id="f-title" data-f="title" maxlength="140" autocomplete="off" value="' + esc(F.title) + '"></div>' +
       '<div class="two"><div class="field"><label for="f-day">' + esc(t('fDay')) + '</label><select class="input" id="f-day" data-f="day">' + opts + '</select></div>' +
-      '<div class="field"><label for="f-time">' + esc(t('fTime')) + '</label><input class="input" type="time" id="f-time" data-f="time" value="' + esc(F.time) + '"></div></div>' +
+      '<div class="field"><label for="f-end">' + esc(t('fEnd')) + '</label><select class="input" id="f-end" data-f="end">' + endOpts(F) + '</select></div></div>' +
+      '<div class="field"><label for="f-time">' + esc(t('fTime')) + '</label><input class="input" type="time" id="f-time" data-f="time" value="' + esc(F.time) + '"></div>' +
       '<div class="field"><label for="f-place">' + esc(t('fPlace')) + '</label><input class="input" id="f-place" data-f="place" maxlength="140" autocomplete="off" value="' + esc(F.place) + '"></div>' +
       '<div class="field"><label for="f-notes">' + esc(t('fNotes')) + '</label><textarea class="input" id="f-notes" data-f="notes" maxlength="450">' + esc(F.notes) + '</textarea></div>' +
       '<div class="field"><span class="lbl">' + esc(t('fStatus')) + '</span><div class="seg" role="group">' +
@@ -294,7 +307,7 @@
       note = '<div class="auto">' + ICON_TR + '<span>' + esc(t('translatedFrom', a.source_lang)) + '</span></div>';
     }
     var place = f(a, 'place'), notes = f(a, 'notes');
-    var when = longDay(a.day) + (a.time ? ' · ' + fmtTime(a.time) : '');
+    var when = (isRange(a) ? t('rangeLong', longDay(a.day), longDay(a.end_day)) : longDay(a.day)) + (a.time ? ' · ' + fmtTime(a.time) : '');
     var h = '<div class="top"><button class="ibtn" data-a="back" aria-label="' + esc(t('back')) + '">' + ICON_BACK + '</button>' +
       '<span class="chip ' + (d ? 'd' : 'p') + '">' + (d ? ICON_CHECK : ICON_DASH) + esc(t(d ? 'definitive' : 'proposal')) + '</span></div>' +
       '<div><h2 class="dtitle">' + esc(f(a, 'title')) + '</h2><p class="dwhen">' + esc(when) + '</p></div>' + note;
@@ -472,7 +485,7 @@
     var a = actById(aid);
     if (!a) return;
     S.editId = aid;
-    S.form = { title: f(a, 'title'), day: a.day, time: a.time ? a.time.slice(0, 5) : '', place: f(a, 'place'), notes: f(a, 'notes'), status: a.status };
+    S.form = { title: f(a, 'title'), day: a.day, end: a.end_day || '', time: a.time ? a.time.slice(0, 5) : '', place: f(a, 'place'), notes: f(a, 'notes'), status: a.status };
     S.tab = 'new';
     S.detail = null;
     render(false);
@@ -490,7 +503,7 @@
     var src = S.lang, dst = other(src), fields = ['title', 'place', 'notes'];
     var vals = { title: title, place: (F.place || '').trim(), notes: (F.notes || '').trim() };
     Promise.all(fields.map(function (k) { return translate(vals[k], src, dst); })).then(function (res) {
-      var row = { day: F.day, time: F.time || null, status: F.status, source_lang: src, translation_pending: false };
+      var row = { day: F.day, end_day: (F.end && F.end > F.day) ? F.end : null, time: F.time || null, status: F.status, source_lang: src, translation_pending: false };
       fields.forEach(function (k, i) {
         row[k + '_' + src] = vals[k] || null;
         row[k + '_' + dst] = vals[k] ? (res[i].ok ? res[i].text : vals[k]) : null;
@@ -617,7 +630,14 @@
     var el = e.target;
     if (el.id === 'pin') { updatePin(); return; }
     var k = el.getAttribute && el.getAttribute('data-f');
-    if (k && S.form) S.form[k] = el.value;
+    if (k && S.form) {
+      S.form[k] = el.value;
+      if (k === 'day') {
+        if (S.form.end && S.form.end <= S.form.day) S.form.end = '';
+        var en = $('#f-end');
+        if (en) en.innerHTML = endOpts(S.form);
+      }
+    }
   }
   document.addEventListener('input', onField);
   document.addEventListener('change', onField);
