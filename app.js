@@ -11,6 +11,7 @@
     key: 'sb_publishable_yrRUVC6T_ejIhyERSD1Zxw_HYTyiEIG',
     email: 'familia@diciembre.local'
   };
+  var PIN_PREFIX = 'dic';
   var MIN = '2026-12-06', MAX = '2026-12-30';
   var PEOPLE = [
     ['Mateo', 'es', '#2F6FB3'], ['Sthephanie', 'es', '#B23A6B'], ['Maria Paz', 'es', '#7B4FB6'], ['Ludo', 'es', '#C2611A'],
@@ -360,8 +361,8 @@
     });
     h += '</div>';
     if (!S.session) {
-      h += '<div class="pin" aria-label="PIN"><i></i><i></i><i></i><i></i><i></i><i></i>' +
-        '<input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="PIN" value="' + esc(S.pinTmp) + '"></div>';
+      h += '<div class="pin" aria-label="PIN"><i></i><i></i><i></i><i></i>' +
+        '<input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN" value="' + esc(S.pinTmp) + '"></div>';
     }
     h += '<button class="btn" data-a="enter" id="enter-btn">' + esc(t('enter')) + '</button><p class="hint">' + esc(t('sessionHint')) + '</p></main>';
     return h;
@@ -375,7 +376,7 @@
   function updatePin() {
     var inp = $('#pin');
     if (!inp) return;
-    var v = inp.value.replace(/\D/g, '').slice(0, 6);
+    var v = inp.value.replace(/\D/g, '').slice(0, 4);
     inp.value = v;
     S.pinTmp = v;
     var boxes = document.querySelectorAll('.pin i');
@@ -412,8 +413,8 @@
     if (S.session) go = finish();
     else {
       updatePin();
-      if (S.pinTmp.length !== 6) { S.busy = false; if (btn) btn.disabled = false; toast(t('pinSix')); return; }
-      go = sb.auth.signInWithPassword({ email: CFG.email, password: S.pinTmp }).then(function (r) {
+      if (S.pinTmp.length !== 4) { S.busy = false; if (btn) btn.disabled = false; toast(t('pinSix')); return; }
+      go = sb.auth.signInWithPassword({ email: CFG.email, password: PIN_PREFIX + S.pinTmp }).then(function (r) {
         if (r.error) { var e = new Error('pin'); e.pin = true; throw e; }
         S.session = r.data.session;
         return finish();
